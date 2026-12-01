@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Trailer SLA Alerts</title>
+<meta name="description" content="Interactive demo of a Google Apps Script that posts trailers close to their unload deadline to Slack. Runs the real script with simulated Google Sheets and Slack.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<!-- PAGE START -->
+<div class="wrap">
+
+  <header class="top">
+    <h1>Trailer SLA alerts</h1>
+    <p class="lead">Every hour, a Google Apps Script reads the trailer sheet and posts the trailers due in the next 1 to 3 hours to Slack, so supervisors can send people before a deadline is missed. Move the clock and watch it work.</p>
+    <p class="note">This page runs the real <a href="https://github.com/Elvis-techh/slack-sla-alert-automation/blob/main/Slack_SLA_Alert.js">Slack_SLA_Alert.js</a>. Google Sheets and Slack are simulated, and nothing leaves your browser.</p>
+  </header>
+
+  <div class="bar" role="group" aria-label="Clock and hourly check">
+    <div class="clock">
+      <span class="lbl">Sheet time</span>
+      <output id="clock" aria-live="off">Thu 06:05</output>
+    </div>
+    <button type="button" id="next" class="primary">Next hour</button>
+    <button type="button" id="play" aria-pressed="false">Play</button>
+    <button type="button" id="run">Run check now</button>
+  </div>
+
+  <div class="settings">
+    <fieldset class="windows">
+      <legend>Alert windows, in hours left</legend>
+      <div class="chips" id="chips"></div>
+    </fieldset>
+    <form id="add" class="add" novalidate>
+      <label for="due">Add a trailer due in</label>
+      <span class="add-row">
+        <input id="due" name="due" type="number" inputmode="decimal" min="0" max="24" step="0.25" value="1.5">
+        <span>hours</span>
+        <button type="submit">Add</button>
+      </span>
+    </form>
+    <div class="extra">
+      <button type="button" id="test">Send test alert</button>
+      <button type="button" id="reset">Reset</button>
+    </div>
+  </div>
+
+  <p id="status" class="status" role="status" aria-live="polite"></p>
+
+  <div class="switch" role="group" aria-label="Show">
+    <button type="button" data-view="sheet" aria-pressed="true">Sheet</button>
+    <button type="button" data-view="slack" aria-pressed="false">Slack <span id="unread" class="unread" hidden></span></button>
+  </div>
+
+  <div class="board" id="board" data-view="sheet">
+    <section class="panel sheet" aria-labelledby="sheet-h">
+      <div class="panel-h">
+        <h2 id="sheet-h">Google Sheet</h2>
+        <span class="hint">Coloured rows go out in the next check</span>
+      </div>
+      <div class="fx" aria-label="Formula in column E">
+        <span class="ref">E2</span><span class="fxi">fx</span><code>=ROUND((C2+D2-NOW())*24, 2)</code>
+      </div>
+      <div class="scroll"><table class="grid" id="grid"></table></div>
+      <div class="tabs"><span>Trailers</span></div>
+    </section>
+
+    <section class="panel slack" aria-labelledby="slack-h">
+      <div class="panel-h">
+        <h2 id="slack-h"># inbound-sla</h2>
+        <span class="hint">Simulated Slack channel. Nothing is sent anywhere.</span>
+      </div>
+      <ol class="feed" id="feed"></ol>
+    </section>
+  </div>
+
+  <section class="how" aria-labelledby="how-h">
+    <h2 id="how-h">How it works</h2>
+    <ol class="steps">
+      <li><h3>The sheet</h3><p>Each row is an inbound trailer. Column E counts the hours left before its unload deadline.</p></li>
+      <li><h3>The hourly check</h3><p>A trigger runs <code>sendHourlyAlertToSlack</code> about five minutes past every hour. A trailer is picked when its hours left fall in a window: window 3 means from 3 up to 4 hours.</p></li>
+      <li><h3>The Slack post</h3><p>Picked trailers go to the channel as one table. Each trailer is posted about three times, at roughly 3, 2 and 1 hours left. A long list is split into complete tables.</p></li>
+    </ol>
+    <p class="changed"><strong>Fixed in the December 2026 cleanup:</strong> the first version only matched exactly 1, 2 or 3 hours, so a trailer with 1.5 or 2.93 hours left was never posted. Add a trailer due in 1.5 hours to see the fix.</p>
+  </section>
+
+  <details class="log">
+    <summary>Apps Script execution log <span id="log-count"></span></summary>
+    <ol id="log"></ol>
+  </details>
+
+  <footer class="foot">
+    <p>Sample data: every trailer, ID and time on this page is made up.</p>
+    <p><a href="https://github.com/Elvis-techh/slack-sla-alert-automation">Code on GitHub</a> · <a href="https://github.com/Elvis-techh/slack-sla-alert-automation/blob/main/docs/SETUP.md">Set it up on your own sheet</a></p>
+  </footer>
+
+</div>
+<!-- PAGE END -->
+<script src="fake-google.js"></script>
+<script src="../Slack_SLA_Alert.js"></script>
+<script src="demo.js"></script>
+</body>
+</html>

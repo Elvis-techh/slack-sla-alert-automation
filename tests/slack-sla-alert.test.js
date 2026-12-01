@@ -178,3 +178,20 @@ test('the "Hello, World!" helper and the paste-your-webhook helper are gone', ()
   assert.ok(!SCRIPT_SOURCE.includes('Hello, World'));
   assert.ok(!/hooks\.slack\.com/.test(SCRIPT_SOURCE), 'no webhook URL in the file');
 });
+
+test('the sample sheet posts the four trailers the setup guide promises', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const lines = fs.readFileSync(path.join(__dirname, '..', 'sample-data', 'trailers.csv'), 'utf8').trim().split('\n');
+  assert.equal(lines[0], 'id_ref,unit_number,due_day,due_time,hours_left');
+  const rows = lines.slice(1).map((l) => {
+    const [id, unit, day, time, hours] = l.split(',');
+    return [id, unit, day, time, Number(hours)];
+  });
+  const { run, texts } = loadScript({ rows });
+  run('sendHourlyAlertToSlack()');
+  const sent = texts();
+  assert.equal(sent.length, 1);
+  const picked = rows.filter((r) => sent[0].includes(r[0])).map((r) => r[4]);
+  assert.deepEqual(picked, [1.5, 2.25, 2.9, 3.4]);
+});
