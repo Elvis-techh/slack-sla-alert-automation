@@ -1,0 +1,12 @@
+{
+  "name": "slack-sla-alert-automation",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Google Apps Script that posts trailers close to their SLA deadline to Slack, with tests and a browser demo.",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
