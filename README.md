@@ -1,8 +1,8 @@
 # Automated SLA Tracking & Slack Alert Integration
 
-**Role:** Automation Specialist & Operations Lead  
+**Role:** Warehouse Supervisor  
 **Timeline:** Peak Season 2025  
-*(Note: Code has been sanitized. Webhook URLs and spreadsheet IDs are redacted).*
+*(This is my own rebuild of the tool. It contains no company data: the webhook address and spreadsheet ID are placeholders.)*
 
 ---
 
